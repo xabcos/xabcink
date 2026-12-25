@@ -24,7 +24,7 @@ root.toggleAttribute('data-dark',appearance?appearance==='dark':scheme.matches);
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/ink.svg">
 <link rel="stylesheet" href="/assets/device.css?v=2">
-<link rel="stylesheet" href="/assets/ink.css?v=3">
+<link rel="stylesheet" href="/assets/ink.css?v=4">
 <link rel="license" href="/assets/fonts.txt">
 <script src="/assets/reader.js?v=3" defer></script>
 <script src="/assets/ink.js?v=4" defer></script>
@@ -37,7 +37,13 @@ root.toggleAttribute('data-dark',appearance?appearance==='dark':scheme.matches);
 <header><div class="wrap top">
 <a class="brand" href="/" aria-label="XABCInk"><svg><use href="#mark"/></svg>XABC<span>Ink</span></a>
 <nav><a href="#guide" data-en="Guide">使用指南</a><a href="https://store.xabclabs.com/me" data-en="Orders">订单</a></nav>
-<div class="tools"><button id="lang" lang="en" aria-label="English">EN</button><button id="theme" aria-label="切换浅色和深色" title="切换浅色和深色"><svg viewBox="0 0 24 24"><path d="M18.8 15A8.5 8.5 0 0 1 9 5.2a8 8 0 1 0 9.8 9.8Z" class="night"/><g class="day"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button></div>
+<div class="tools">
+  <button id="lang" lang="en" aria-label="English">EN</button>
+  <a href="https://github.com/xabcos/xabcink" aria-label="GitHub" title="GitHub">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+  </a>
+  <button id="theme" aria-label="切换浅色和深色" title="切换浅色和深色"><svg viewBox="0 0 24 24"><path d="M18.8 15A8.5 8.5 0 0 1 9 5.2a8 8 0 1 0 9.8 9.8Z" class="night"/><g class="day"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+</div>
 </div></header>
 <main>
 <section class="intro">
@@ -96,3 +102,26 @@ root.toggleAttribute('data-dark',appearance?appearance==='dark':scheme.matches);
 <footer class="wrap"><span>© XABCInk · <a href="https://xabclabs.com/about/" data-en-href="https://xabclabs.com/en/about/">XABC Labs</a></span><a href="https://store.xabclabs.com/me" data-en="Orders">订单</a><a href="https://store.xabclabs.com/" data-en="XABC Store">XABC 商店</a></footer>
 </body>
 </html>
+<!-- GitHub icon from Feather (https://feathericons.com)
+The MIT License (MIT)
+
+Copyright (c) 2013-2023 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

@@ -16,11 +16,13 @@ root=Path('pages')
 actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
 assert allowed==actual,sorted(allowed^actual)
 assert not any(p.is_symlink() for p in root.rglob('*'))
+repo='https://github.com/xabcos/xabcink'
 class Links(HTMLParser):
     def handle_starttag(self,tag,attrs):
         for k,value in attrs:
             if k not in ('src','href') or not value:continue
             url=urlsplit(value)
+            if tag=='a' and k=='href' and value==repo:continue
             if url.scheme:
                 assert url.scheme=='https' and url.hostname in ('xabcink.com','store.xabclabs.com','xabclabs.com'),value
             elif url.path:
@@ -30,6 +32,10 @@ class Links(HTMLParser):
 for page in root.rglob('*.html'):
     Links().feed(page.read_text())
 index=(root/'index.html').read_text()
+assert index.count('href="'+repo+'"')==1
+toolbar=index.split('<div class="tools">')[1].split('</div>')[0]
+assert toolbar.index('id="lang"')<toolbar.index(repo)<toolbar.index('id="theme"')
+assert 'aria-label="GitHub"' in toolbar and 'title="GitHub"' in toolbar
 early=index.split('<script>')[1].split('</script>')[0]
 digest=b64encode(sha256(early.encode()).digest()).decode()
 assert "'sha256-"+digest+"'" in (root/'_headers').read_text()

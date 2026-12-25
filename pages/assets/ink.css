@@ -5,7 +5,7 @@ body,h1,h2,h3,p{margin:0}
 body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
 a,button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font:inherit;cursor:pointer;padding:0;border:0;background:none}
-:focus-visible{outline:3px solid #b6532a;outline-offset:4px}[data-dark] :focus-visible{outline-color:var(--sun)}button:hover,nav a:hover,footer a:hover,.more:hover{color:var(--link)}
+:focus-visible{outline:3px solid #b6532a;outline-offset:4px}[data-dark] :focus-visible{outline-color:var(--sun)}button:hover,.tools a:hover,nav a:hover,footer a:hover,.more:hover{color:var(--link)}
 svg{width:1.3em;height:1.3em;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .symbols{position:absolute;width:0;height:0}
 .wrap{width:min(1140px,88%);margin:auto}
@@ -18,8 +18,9 @@ nav{gap:36px}
 nav a,footer a{display:inline-flex;align-items:center;font-size:14px;min-height:44px}
 .tools{gap:4px;position:relative}
 .tools:before{content:"";position:absolute;left:-15px;height:16px;border-left:1px solid var(--hair)}
-.tools button{display:grid;place-items:center;font-size:13px;letter-spacing:.04em;width:38px;height:42px}
+.tools>*{display:grid;place-items:center;font-size:13px;letter-spacing:.04em;width:42px;height:44px}
 .tools svg{width:21px;height:21px}
+.tools a svg{width:20px;height:20px;stroke-width:2}
 .day,[data-dark] .night{display:none}[data-dark] .day{display:block}
 .intro{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 54% 70% at 78% 75%,var(--grain),transparent),linear-gradient(174deg,var(--paper) 26%,var(--shore));border-bottom:1px solid var(--hair)}
 .sea{position:absolute;bottom:-2px;inset-inline:0;height:32%;z-index:-1;overflow:hidden;color:var(--wave);opacity:.41}
@@ -78,7 +79,7 @@ footer span{margin-right:auto;white-space:nowrap}footer span a{font:inherit}
  .wrap{width:90%}.stage .reader{width:clamp(232px,30vw,268px)}.spread{min-height:580px}.blurb{max-width:21em;font-size:16px}.details{gap:5%}h1{font-size:8.1vw}.lead{padding-bottom:30px}
 }
 @media(max-width:740px){
- .wrap{width:88%}.top{height:62px;gap:17px}nav{gap:16px}nav a{font-size:13px}.tools:before{display:none}.tools{gap:0}.tools button{width:33px}.brand{font-size:20px}
+ .wrap{width:88%}.top{height:62px;gap:clamp(8px,2.5vw,17px)}nav{gap:clamp(10px,3vw,16px)}nav a{font-size:13px;white-space:nowrap}.tools:before{display:none}.tools{gap:0;margin-right:-8px}.tools>*{width:clamp(34px,9.5vw,42px)}.brand{font-size:20px}
  .spread{grid-template-columns:100%;padding-block:29px 44px;gap:17px}.lead{text-align:center;padding:0}.lead .label,.actions{justify-content:center}.lead .label{font-size:10px}.lead i{display:none}h1{font-size:clamp(52px,14vw,84px);margin:14px 0 9px}h2{font-size:clamp(26px,6.7vw,33px)}
  .blurb{line-height:1.68;margin:13px auto 0;max-width:22em;font-size:14px}.actions{margin-top:19px;font-size:15px}.primary{height:47px;padding:0 20px}.note{font-size:12px;margin-top:11px}.stage .reader{width:min(72vw,295px,100vw - 96px)}.sun{width:29%;right:1%;top:74px}.stage{gap:13px}.caption{order:-1}.sea{height:21%}
  .details,.guide{grid-template-columns:1fr;gap:36px;padding-block:52px}.details>div{display:grid;grid-template-columns:36px 1fr;column-gap:16px}.details svg{width:27px;height:27px;grid-row:span 2;margin-top:2px}h3{font-size:23px;margin-bottom:6px}.guide h2{margin:13px 0}.guide .label{font-size:11px}
@@ -90,4 +91,5 @@ footer span{margin-right:auto;white-space:nowrap}footer span a{font:inherit}
 @media(min-width:741px){.sea{height:26%;mask-image:linear-gradient(100deg,#0004 20%,#000 47%,#0003 69%,#0003 80%,#000)}}
 @media(min-width:741px) and (max-width:925px){.sea{height:20%}.spread{min-height:595px}}
 @media(max-width:389px){nav a:last-child{display:none}}
+@media(max-width:350px){.brand{font-size:18px}}
 @media(max-width:380px){.actions{font-size:14px}.primary{padding-inline:16px}}

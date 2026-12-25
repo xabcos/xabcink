@@ -28,7 +28,7 @@ import WebKit
           if (url === 'https://store.xabclabs.com/api/products/xabcink') {
             if (options.credentials !== 'omit') throw Error('credentials');
             return Response.json({mode:'production',product:{
-              sku:'xabcink',kind:'file',availability:'available',sale_mode:'store_checkout',max_qty:1,fen:2400
+              sku:'xabcink',kind:'file',availability:'available',sale_mode:'store_checkout',max_qty:1,fen:200
             }});
           }
           if (url.startsWith('/assets/shelf.gz')) {
@@ -97,6 +97,15 @@ import WebKit
           check(!faults.length,faults.join(','));
           return true;
         }
+        if(pass===0){
+          scrollTo(0,0);
+          const repo=document.querySelector('.tools a[aria-label="GitHub"]');
+          check(repo?.href==='https://github.com/xabcos/xabcink','GitHub destination');
+          const repoBox=repo.getBoundingClientRect();
+          check(repoBox.width>=32&&repoBox.height>=42&&repoBox.left>=id('lang').getBoundingClientRect().right&&
+                repoBox.right<=id('theme').getBoundingClientRect().left,'GitHub target');
+          check(document.elementFromPoint(repoBox.x+repoBox.width/2,repoBox.y+repoBox.height/2)?.closest('a')===repo,'GitHub hit test');
+        }
         screen.scrollIntoView({block:'center'});
         if (pass===2) {
           tap(422,310);
@@ -131,7 +140,7 @@ import WebKit
           check(document.querySelectorAll('.reader button').length===1&&!document.querySelector('.reader svg'),'shell');
           check(document.querySelector('nav a[href="#guide"]').offsetWidth,'guide hidden');
           if(innerWidth>=390)check(document.querySelector('nav a:last-child').offsetWidth,'orders hidden');
-          check([...document.querySelectorAll('.purchase')].every(a=>a.href.endsWith('/products/xabcink?buy=1')&&a.textContent.includes('¥24')),'checkout');
+          check([...document.querySelectorAll('.purchase')].every(a=>a.href.endsWith('/products/xabcink?buy=1')&&a.querySelector('strong').textContent==='¥2'),'checkout');
           button.click();check(view(4)&&button.title==='唤醒','sleep');
           id('lang').click();check(button.title==='Wake'&&id('hint').textContent.includes('wake')&&label()==='Sleep'&&document.title.includes('A page'),'translation');
           button.click();check(view(1)&&label().includes('Page 2')&&button.title==='Sleep','wake');
