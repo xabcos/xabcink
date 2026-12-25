@@ -1,0 +1,32 @@
+XABCInk
+Copyright 2026 XABCInk contributors
+
+The original firmware, tools, tests and sample stories are distributed under
+the project license in LICENSE. Third-party components keep their own terms.
+
+Source included in this repository
+  QR Code generator 1.8.0, Project Nayuki, MIT
+    main/qr/qrcodegen.c and main/qr/qrcodegen.h
+  stb_image 2.34, Sean Barrett and contributors, MIT or public domain
+    main/stb_image.h
+  reTerminal Sticky integration based on Seeed Studio's dashboard example
+    licenses/Seeed-Sticky.txt
+
+Fetched and verified at build time
+  Seeed Studio OSHW-reTerminal-Sticky, MIT
+    https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky
+  LXGW WenKai Medium, SIL Open Font License 1.1
+    https://github.com/lxgw/LxgwWenKai
+    licenses/OFL-LXGW.txt
+  Noto Sans SC and Noto Serif SC, SIL Open Font License 1.1
+    https://github.com/notofonts/noto-cjk
+    licenses/OFL-Noto.txt
+
+The complete Git checkout also includes the XABCInk site in pages/.
+Additional website books retain the rights of their respective owners.
+They are excluded from the Apache-2.0 grant and firmware source archives.
+
+The installer includes separate notices for ESP-IDF, the Xtensa runtime,
+FreeRTOS, lwIP, FatFs, mbed TLS, WPA, Newlib, HTTP Parser, TLSF, and the
+Espressif Wi-Fi, PHY and coexistence components. See licenses/ in the
+generated archive. The offline preview embeds the font notices.

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+const root=document.documentElement;
+const prefs={get(key){try{return localStorage.getItem(key)}catch{return null}},put(key,value){try{localStorage.setItem(key,value)}catch{}}};
+const scheme=matchMedia('(prefers-color-scheme: dark)');
+const appearance=prefs.get('theme');
+root.toggleAttribute('data-dark',appearance?appearance==='dark':scheme.matches);
+</script>
+<title>XABCInk · 把整页留给书</title>
+<meta name="description" content="为 ESP32-S3 墨水屏设备设计的离线阅读系统。支持图文 EPUB、五档楷体、全屏阅读和无线传书。">
+<link rel="canonical" href="https://xabcink.com/">
+<meta property="og:url" content="https://xabcink.com/">
+<meta property="og:title" content="XABCInk · 把整页留给书">
+<meta property="og:description" content="为 ESP32-S3 墨水屏设备设计的离线阅读系统。在书架上试读《阿米》三部曲和三篇原创短文。">
+<meta property="og:image" content="https://xabcink.com/assets/book.jpg?v=0.9.1-2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="XABCInk · 把整页留给书">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/ink.svg">
+<link rel="stylesheet" href="/assets/device.css?v=2">
+<link rel="stylesheet" href="/assets/ink.css?v=3">
+<link rel="license" href="/assets/fonts.txt">
+<script src="/assets/reader.js?v=3" defer></script>
+<script src="/assets/ink.js?v=4" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="symbols"><defs>
+<symbol id="mark" viewBox="0 0 32 32"><path d="M2 5q8-1 14 3 7-4 14-3v20q-8-1-14 3-6-4-14-3zM16 8v20"/><path d="M23 1v15" stroke="#c16540" stroke-width="3.8"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+</defs></svg>
+<header><div class="wrap top">
+<a class="brand" href="/" aria-label="XABCInk"><svg><use href="#mark"/></svg>XABC<span>Ink</span></a>
+<nav><a href="#guide" data-en="Guide">使用指南</a><a href="https://store.xabclabs.com/me" data-en="Orders">订单</a></nav>
+<div class="tools"><button id="lang" lang="en" aria-label="English">EN</button><button id="theme" aria-label="切换浅色和深色" title="切换浅色和深色"><svg viewBox="0 0 24 24"><path d="M18.8 15A8.5 8.5 0 0 1 9 5.2a8 8 0 1 0 9.8 9.8Z" class="night"/><g class="day"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button></div>
+</div></header>
+<main>
+<section class="intro">
+<div class="sea" aria-hidden="true"></div>
+<div class="wrap spread">
+<div class="lead">
+<p class="label"><i></i> ESP32-S3 &nbsp; / &nbsp; E-PAPER</p>
+<h1>XABCInk</h1>
+<h2 data-en="A page of your own.">把整页留给书。</h2>
+<p class="blurb" data-en="Offline reading firmware for your e-paper display. Bring your EPUBs, choose a type size and pick up where you left off.">一套安静的墨水屏阅读系统。装进喜欢的 EPUB，选好字号，下次翻开，接着读。</p>
+<div class="actions">
+<a class="primary purchase" href="https://store.xabclabs.com/products/xabcink"><span data-en="View in Store">前往商店</span><strong></strong><svg><use href="#out"/></svg></a>
+</div>
+<small class="note" data-en="Firmware only · Hardware sold separately · Free updates">数字固件 · 硬件另购 · 一次购买，免费更新</small>
+</div>
+<div class="stage">
+<span class="sun" aria-hidden="true"></span>
+<div class="reader">
+<div class="glass">
+<canvas id="paper" width="480" height="800" tabindex="0" lang="zh-Hans" aria-label="阅读" aria-describedby="hint"></canvas>
+<img src="/assets/read.png?v=4" id="screen" width="480" height="800" alt="" fetchpriority="high">
+</div>
+<button class="power" id="power" aria-label="休眠" title="休眠"></button>
+</div>
+<div class="caption">
+<button id="books" data-en="Books" aria-label="试读书架">书架</button>
+<span id="hint" role="status">点两侧翻页，点中央打开菜单</span>
+<button id="expand" aria-label="放大试读" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
+</div>
+<dialog id="zoom" aria-label="放大试读">
+<span id="notice" role="status"></span>
+<button id="shrink" aria-label="收起试读"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
+</dialog>
+</div>
+</div>
+</section>
+<section class="wrap details">
+<div><svg viewBox="0 0 32 32"><path d="M4 10V4h6m12 0h6v6m0 12v6h-6M4 22v6h6M10 12h12m-12 5h12m-12 5h7"/></svg><h3 data-en="Edge to edge">一触，全屏。</h3><p data-en="Tap the bottom edge to hide the chapter and progress. Tap again to bring them back.">轻点底边，收起章节和进度。正文向下舒展，再点一次，进度就回来了。</p></div>
+<div><svg viewBox="0 0 32 32"><path d="M3 26 12 5h1l9 21M6 19h13M3 26h5m9 0h6m-1-13h7m-3.5-1v14M22 26h7"/></svg><h3 data-en="Five sizes, one place">五档楷体。</h3><p data-en="Set Chinese text in a brush-inspired typeface, from 24 to 64 pixels. Resizing keeps your place.">从 24 到 64 像素，中英文都能读。切换字号，仍在刚才读到的那一段。</p></div>
+<div><svg viewBox="0 0 32 32"><path d="M3 11q13-12 26 0M7 16q9-9 18 0M11 21q5-5 10 0"/><circle cx="16" cy="26" r="1.4" fill="currentColor"/></svg><h3 data-en="Direct transfer">书，留在本地。</h3><p data-en="Copy EPUBs to a microSD card or send them directly from a phone. Read offline, illustrations included.">通过书卡或临时热点传入 EPUB。离线阅读，遇到插图，轻点就能放大。</p></div>
+</section>
+<section id="guide" class="wrap guide">
+<div><p class="label">XABCInk &nbsp; / &nbsp; 0.9.1</p><h2 data-en="Before you start">开始之前</h2><a href="https://store.xabclabs.com/products/xabcink" class="more"><span data-en="Product details">商品详情</span><svg><use href="#out"/></svg></a></div>
+<div class="faq">
+<details open><summary data-en="Will it work on my device?">我的设备可以安装吗？</summary><p data-en="XABCInk is built for ESP32-S3 e-paper devices. The current firmware is designed for the Seeed reTerminal Sticky with 32 MB of flash. Other models are unverified. Check the display controller, pin layout and memory before purchasing. You’ll need a computer, a USB data cable and a microSD card for books.">XABCInk 面向 ESP32-S3 墨水屏设备。当前固件已适配 Seeed reTerminal Sticky（32 MB 闪存）。其他机型尚未验证，购买前请确认屏幕驱动、引脚和存储配置兼容。安装需要电脑和 USB 数据线，存书需要 microSD 卡。</p></details>
+<details><summary data-en="Where do I download and install it?">如何下载和安装？</summary><p data-en="Sign in to XABC Store with the email you used to purchase. Download and extract the ZIP from Orders. Back up your current firmware and card, eject the card, and follow Install.txt using Python 3 and esptool 4.x. Installation replaces the firmware and partition table. The guide and reader menus are in Chinese.">用购买邮箱登录 XABC 商店，在「订单」中下载 ZIP。安装会改写原固件和分区表，请先备份原固件及书卡数据，取出书卡。解压后按照 Install.txt 核对设备，使用 Python 3 和 esptool 4.x 安装。</p></details>
+<details><summary data-en="How do I add books?">如何把书放进去？</summary><p data-en="Copy DRM-free, reflowable UTF-8 EPUBs into /Books on your microSD card. Or tap 传书 on the shelf, connect to the temporary hotspot in a trusted place and approve your device. Scan the next code to upload, then tap 完成. Complex layouts, vector art and very large images have limitations.">把未加密、UTF-8、可重排的 EPUB 放进书卡根目录的 Books 文件夹。也可以在可信环境下点书架上的「传书」，连接临时热点，在阅读器确认后扫第二个码上传，传完点「完成」。复杂排版、矢量图和超大图片的显示可能受限。</p></details>
+<details><summary data-en="Can I download updates?">以后如何更新？</summary><p data-en="Your purchase includes future XABCInk firmware updates. Use the same Store account to download the latest version, even after the order is archived. For help, open the order and request support.">一次购买，后续 XABCInk 固件更新免费。用原购买账户在商店下载最新版本，订单归档后仍可从已购产品领取。需要帮助时，从订单申请售后。</p></details>
+</div>
+</section>
+<section class="wrap buy">
+<div><h2>XABCInk</h2><p data-en="ESP32-S3 firmware · Compatible with reTerminal Sticky">ESP32-S3 阅读固件 · 已适配 reTerminal Sticky</p></div>
+<a class="primary purchase" href="https://store.xabclabs.com/products/xabcink"><span data-en="View in Store">前往商店</span><strong></strong><svg><use href="#out"/></svg></a>
+</section>
+</main>
+<footer class="wrap"><span>© XABCInk · <a href="https://xabclabs.com/about/" data-en-href="https://xabclabs.com/en/about/">XABC Labs</a></span><a href="https://store.xabclabs.com/me" data-en="Orders">订单</a><a href="https://store.xabclabs.com/" data-en="XABC Store">XABC 商店</a></footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+* text=auto eol=lf
+*.png binary
+main/stb_image.h linguist-vendored -whitespace
+main/qr/* linguist-vendored -whitespace
+licenses/*.txt -whitespace
+*.wasm binary
+*.gz binary
+*.jpg binary
+# The static deployment has extra reading material. Keep firmware source archives self-contained.
+pages export-ignore
+tests/collection.mjs export-ignore
+tests/home.swift export-ignore
+tests/pages.py export-ignore
+tools/collection.py export-ignore
+tools/cover.cpp export-ignore
+tools/pages.mjs export-ignore
+tools/share.swift export-ignore

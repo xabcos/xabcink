@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XABC · 无线传书</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#202923;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{margin:auto;width:min(100% - 44px,570px);padding:clamp(26px,6vh,76px) 0}
+header,footer,li div{display:flex;align-items:center;gap:10px}header{border-bottom:1px solid #d7d8ce;padding-bottom:21px}
+strong,h1,b{font-family:"Songti SC",STSong,serif}strong{font:600 23px Georgia,serif;letter-spacing:3px}small{margin-left:auto;color:#4c6255;font-size:13px}
+small::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:100%;background:#51765d;vertical-align:2px}
+h1{font-size:clamp(30px,6vw,38px);font-weight:600;letter-spacing:.08em;line-height:1.2;margin:clamp(24px,4.5vh,44px) 0 13px}
+p{margin:0;color:#5f685f}label{position:relative;display:grid;justify-items:center;align-content:center;gap:10px;margin:23px 0 10px;padding:24px 10px;border-radius:16px;border:1px dashed #989f92;background:#fffefa;cursor:pointer}
+label:focus-within,label:hover,label.over{border-color:#365440;background:#eef2ea}input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}
+label span{background:#253d31;color:white;padding:12px 32px;border-radius:30px;letter-spacing:.1em}label em,footer{font-style:normal;color:#626d63;font-size:13px}
+ul{margin:0;padding:0;list-style:none}li{border-bottom:1px solid #dddfd6;padding:14px 0;font-size:14px}
+li div span{overflow-wrap:anywhere;flex:1}i{font-style:normal;color:#365440;text-align:right;max-width:55%}li.error i{color:#9a432b}
+progress{display:block;border:0;width:100%;height:3px;margin:9px 0 0;accent-color:#365440}progress[hidden]{display:none}
+footer{padding:12px 0;justify-content:center;text-align:center}b{font-weight:600;color:#334536}
+
+section{margin-top:30px}h2{font:600 22px "Songti SC",STSong,serif;letter-spacing:.06em;margin:0}
+.top,.book,.buttons{display:flex;align-items:center;gap:16px}.top{padding:0 0 14px;border-bottom:1px solid #bdc6b9}
+#count{font:14px Georgia,serif;color:#617061;letter-spacing:0}
+button{font:inherit;cursor:pointer;border:0;background:none;color:#435c4a;padding:10px 0;min-height:44px}
+button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid #52745a;outline-offset:3px}
+.top button{margin:-8px 0 -8px auto;font-size:14px}
+.book>div{display:block;min-width:0;flex:1;overflow-wrap:anywhere}.book b{display:block;font-size:18px}
+.book span,#filename{display:block;color:#687068;font-size:13px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
+.book button{color:#8c4738;min-width:50px;text-align:right}#message{padding-top:14px;font-size:14px}#message:empty{display:none}
+dialog{width:min(100% - 40px,370px);padding:28px;color:inherit;background:#fffefa;border:0;border-radius:16px}
+dialog::backdrop{background:#111c167a}dialog h2{padding-bottom:22px}#chosen{font-size:20px;overflow-wrap:anywhere}
+dialog p{margin-top:20px;font-size:14px}.buttons{margin-top:24px;gap:12px}.buttons button{flex:1;border:1px solid #ced2c9;border-radius:24px}
+#erase{background:#884939;border-color:#884939;color:white}#message.error{color:#8c4738}
+label svg{height:64px}
+</style>
+<main>
+<header><svg width="31" height="29" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M16 26Q10 21 2 22V3Q10 2 16 7Q22 2 30 3V22Q22 21 16 26V7M2 26Q9 25 14 28M30 26Q23 25 18 28"/></svg><strong>XABC</strong><small id="status">已连接阅读器</small></header>
+<h1>无线传书</h1>
+<p>选择 EPUB 电子书，直接存入阅读器的 SD 卡。</p>
+<label id="zone">
+<svg width="106" height="84" viewBox="0 0 106 84" fill="none" stroke="#365440" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<path d="M53 70Q34 59 8 62V23Q18 22 31 25M53 70Q72 59 98 62V23Q88 22 75 25M8 68Q36 65 50 75H56Q70 65 98 68"/>
+<path d="M53 70V35M53 54Q42 33 22 31V55Q38 56 53 70Q68 56 84 55V31Q64 33 53 54" stroke-width="1.1"/>
+<path d="M53 5V29M44 20L53 29L62 20" stroke-width="2.1"/>
+</svg>
+<span>选择电子书</span><em>也可拖入多本 EPUB</em>
+<input id="pick" aria-label="选择 EPUB 电子书" type="file" accept=".epub,application/epub+zip" multiple>
+</label>
+<ul id="list" aria-live="polite"></ul>
+<footer id="hint">全部传完后，在阅读器上点「完成」返回书架。</footer>
+<section aria-labelledby="shelfTitle">
+<div class="top"><h2 id="shelfTitle">设备书架</h2><span id="count"></span><button id="refresh" type="button">刷新</button></div>
+<p id="message" aria-live="polite"></p><ul id="books"></ul>
+</section>
+</main>
+<dialog id="confirm" aria-labelledby="question" aria-describedby="chosen filename consequence">
+<h2 id="question">删除这本书？</h2>
+<b id="chosen"></b><span id="filename"></span>
+<p id="consequence">将从阅读器的 SD 卡永久删除此文件。此操作无法撤销。</p>
+<div class="buttons"><button type="button" id="cancel" autofocus>取消</button><button type="button" id="erase">确认删除</button></div>
+</dialog>
+<script>
+const byId=id=>document.getElementById(id),zone=byId('zone'),pick=byId('pick'),hint=byId('hint');
+let queue=Promise.resolve(),pending=0;
+const books=byId('books'),dialog=byId('confirm'),message=byId('message');
+let selected=null,loading=false,deleting=false,relist=false;
+function controls(){
+ const busy=!!pending||loading||deleting;
+ for(const button of books.querySelectorAll('button'))button.disabled=busy;
+ byId('refresh').disabled=busy;
+ byId('erase').disabled=busy;
+ pick.disabled=deleting;
+}
+function tell(text,error=false){message.textContent=text;message.classList.toggle('error',error)}
+function showBooks(rows){
+ books.replaceChildren();byId('count').textContent=rows.length+' 本';
+ for(const book of rows){
+    const item=document.createElement('li'),info=document.createElement('div'),name=document.createElement('b'),file=document.createElement('span'),remove=document.createElement('button');
+    item.className='book';name.textContent=book.title||book.name;
+    file.textContent=[book.author,book.name].filter(Boolean).join(' · ');
+    remove.type='button';remove.textContent='删除';remove.setAttribute('aria-label','删除 '+name.textContent);
+    remove.onclick=()=>{
+      if(pending||deleting||loading||dialog.open)return;
+      selected=book;byId('chosen').textContent=name.textContent;
+      byId('filename').textContent=book.name;dialog.showModal();
+    };
+    info.append(name,file);item.append(info,remove);books.append(item);
+ }
+}
+async function refreshBooks(note='',error=false){
+ if(loading){relist=true;return}if(pending||dialog.open)return;
+ loading=true;controls();
+ try{
+   const response=await fetch('/books',{headers:{'X-XABC':'books'},cache:'no-store'});
+   if(!response.ok)throw Error();
+   const rows=await response.json();
+   showBooks(rows);tell(note||(rows.length?'':'书架上还没有电子书。'),error);
+   byId('status').textContent='已连接阅读器';
+ }catch{
+   books.replaceChildren();byId('count').textContent='';
+   tell('书架未更新，请检查热点并刷新。',true);
+   byId('status').textContent='请检查连接';
+ }finally{loading=false;controls();if(relist){relist=false;await refreshBooks()}}
+}
+byId('refresh').onclick=()=>refreshBooks();
+byId('cancel').onclick=()=>dialog.close();
+dialog.onclose=()=>{if(!dialog.open)selected=null};
+byId('erase').onclick=async()=>{
+ if(!selected||!dialog.open||deleting||pending||loading)return;
+ const book=selected;selected=null;deleting=true;dialog.close();controls();tell('正在删除…');
+ let ok=false,note;
+ try{
+   const response=await fetch('/book',{method:'DELETE',headers:{'X-XABC-Confirm':book.id}});
+   ok=response.ok;
+   note=ok?'已删除《'+(book.title||book.name)+'》':await response.text();
+   if(ok)hint.textContent='请在阅读器上点「完成」返回书架。';
+ }catch{note='未收到删除结果，请刷新书架核对。'}
+ finally{deleting=false;await refreshBooks(note,!ok);controls()}
+};
+function send(file,label,bar){
+ return new Promise(resolve=>{
+   const xhr=new XMLHttpRequest();
+   xhr.open('PUT','/book');
+   xhr.setRequestHeader('Content-Type','application/epub+zip');
+   xhr.setRequestHeader('X-Book-Name',encodeURIComponent(file.name));
+   xhr.upload.onprogress=e=>{
+     if(e.lengthComputable){bar.value=e.loaded/e.total;label.textContent=e.loaded===e.total?'正在校验':Math.floor(100*bar.value)+'%'}
+   };
+   xhr.onloadend=()=>{
+     const ok=xhr.status===201;
+     label.textContent=xhr.responseText||'请检查热点后重试';
+     byId('status').textContent=xhr.status?'已连接阅读器':'请检查连接';
+     resolve(ok);
+   };
+   xhr.send(file);
+ });
+}
+function enqueue(files){
+ if(deleting||dialog.open)return;
+ for(const file of files){
+   const item=document.createElement('li'),row=document.createElement('div'),name=document.createElement('span'),label=document.createElement('i'),bar=document.createElement('progress');
+   name.textContent=file.name;label.textContent='等待中';bar.hidden=true;
+   row.append(name,label);item.append(row,bar);byId('list').prepend(item);
+   pending++;controls();hint.textContent='请保持热点连接，传输期间不要退出。';
+   queue=queue.then(async()=>{
+     let ok=false;
+     try{
+       if(!/\.epub$/i.test(file.name)||!file.size) label.textContent='请选择 EPUB 文件';
+       else if(new TextEncoder().encode(file.name).length>=256)label.textContent='请缩短文件名';
+       else {bar.hidden=false;label.textContent='正在传输';ok=await send(file,label,bar)}
+     }catch{label.textContent='请重新选择文件'}
+     finally{bar.hidden=true;if(!ok)item.className='error';if(!--pending){hint.textContent='在阅读器上点「完成」更新书架并关闭热点。';await refreshBooks();controls()}}
+   });
+ }
+}
+pick.onchange=()=>{enqueue([...pick.files]);pick.value=''};
+window.ondragover=e=>{e.preventDefault();zone.classList.add('over')};
+window.ondragleave=()=>zone.classList.remove('over');
+window.ondrop=e=>{e.preventDefault();zone.classList.remove('over');enqueue([...e.dataTransfer.files])};
+if(location.protocol==='http:')refreshBooks();
+else tell('请使用阅读器热点打开传书页。');
+</script>
+</html>

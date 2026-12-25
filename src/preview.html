@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XABCInk · 离线试读</title>
+<style>
+*{box-sizing:border-box}html{height:100%}body{margin:0;min-height:100%;overflow:hidden;display:grid;place-items:center;color:#37372f;font-family:system-ui,"PingFang SC",sans-serif;background:radial-gradient(ellipse at 33% 2%,#f5f2e9bb,transparent 58%),linear-gradient(128deg,#d6d3c8,#e1ddd1 52%,#c6c5b8)}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none}
+body::before{background:repeating-linear-gradient(118deg,#5e5a481c 0%,transparent 17%,transparent 36%,#eae8dd2e 37%,#fffefa3b 46%,transparent 54%);filter:blur(34px)}
+body::after{z-index:4;opacity:.085;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='161' height='161'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.79' numOctaves='3' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h161v161H0z'/%3E%3C/svg%3E")}
+button{border:none;background:none;cursor:pointer;color:inherit;padding:0;font:inherit;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:2px solid #766b4c;outline-offset:5px}button:active{opacity:.74}
+.brand,.actions,footer{position:fixed;display:flex;align-items:center;gap:12px;z-index:3}
+.brand{top:30px;left:38px;font:600 26px/1.25 Georgia,serif;letter-spacing:.08em}
+.brand svg{width:30px;height:30px;stroke-width:1.6}
+.actions{top:27px;right:32px;gap:8px}
+.actions button{width:41px;height:41px;border-radius:50%;display:grid;place-items:center}
+.actions button:hover{background:#fffffe50}
+svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px}
+footer{bottom:31px;left:39px;font-size:12px;letter-spacing:.08em;color:#68675c;gap:10px}
+footer i{height:1px;width:18px;background:currentColor}
+@@DEVICE@@
+#stage{width:min(calc(59dvh - 24px),calc(100vw - 96px),540px)}
+#stage canvas:not(.magnified){touch-action:none}
+#notice{position:fixed;bottom:16px;right:24px;font-size:13px;background:#fff9eb;padding:12px;border-radius:9px}
+dialog{border:1px solid #fff7;padding:34px 34px 27px;background:#f8f6ef;color:#282820;border-radius:22px;box-shadow:0 12px 55px #18161038;width:min(376px,92vw)}
+dialog::backdrop{background:#22221e52;backdrop-filter:blur(4px)}
+dialog h2{font-size:21px;line-height:1.5;margin:0 0 18px;font-weight:550}
+dl{display:grid;grid-template-columns:1.25fr 1fr;font-size:14px;line-height:2.9;margin:0 0 19px}
+dd{margin:0;text-align:right;color:#656357}
+dialog button{width:100%;color:#fff;background:#33342e;padding:11px;border-radius:10px;font-size:14px}
+#hint{font-size:12px;color:#727167;line-height:1.65;margin:0 0 22px}
+body.focus .brand,body.focus footer,body.focus .power,body.focus #stage:before{display:none}
+body.focus #stage{width:min(60dvh,100vw)}
+body.focus .glass{border-radius:0;box-shadow:0 2px 18px #1f20133d}
+@media(max-width:800px){
+ .brand,footer{display:none}.actions{top:auto;right:50%;bottom:max(5px,env(safe-area-inset-bottom));transform:translateX(50%);gap:22px}
+ #stage{width:min(calc(60dvh - 53px),calc(100vw - 96px));margin-top:-48px}
+ body.focus #stage{width:min(calc(60dvh - 36px),100vw)}
+}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs><symbol id="leaf" viewBox="0 0 32 32"><path d="M16 9C12 5 6 5 2 5v19c4 0 10 0 14 4 4-4 10-4 14-4V5c-4 0-10 0-14 4v19"/></symbol></defs></svg>
+<div class="brand"><svg><use href="#leaf"/></svg>XABC</div>
+<nav class="actions" aria-label="预览操作">
+<button id="focus" aria-label="切换纯屏预览" title="纯屏预览 · F"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
+<button id="help" aria-label="操作说明" title="操作说明 · ?"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2.4-2.5 2.2-2.5 4.5m0 3h.01"/></svg></button>
+</nav>
+<main class="reader" id="stage" aria-label="XABC 阅读器">
+ <button class="power" id="power" aria-label="休眠" title="休眠 · S"></button>
+ <div class="glass"><canvas width="480" height="800" id="paper" tabindex="0" aria-label="书架，点书名打开，左右翻页，中央调菜单"></canvas></div>
+</main>
+<footer>Sticky <i></i> 本机预览</footer>
+<div id="notice" hidden role="status"></div>
+<dialog id="tips">
+<h2>翻开一本书</h2>
+<dl>
+<dt>点书名或封面</dt><dd>打开或继续</dd>
+<dt>长按书架上的书</dt><dd>预览删除与确认</dd>
+<dt>点左右两侧</dt><dd>翻页　←　→</dd>
+<dt>点屏幕底边</dt><dd>隐藏或显示进度</dd>
+<dt>点页面中央</dt><dd>菜单　Enter</dd>
+<dt>点右上角</dt><dd>加书签或移除</dd>
+<dt>菜单里点目录</dt><dd>选章或回到书签</dd>
+<dt>按 Esc</dt><dd>返回</dd>
+<dt>按 S</dt><dd>休眠或唤醒</dd>
+</dl>
+<p id="hint">全部内容保存在本机。预览使用设备的 480 × 800 黑白画面。刷新耗时和残影以实机为准。</p>
+<form method="dialog"><button autofocus>知道了</button></form>
+</dialog>
+<script>
+'use strict';
+@@READER@@
+const el=id=>document.getElementById(id),paper=el('paper'),power=el('power');
+const message=s=>{el('notice').hidden=false;el('notice').textContent=s};
+const reader=createReader(paper,{
+ source:decode=>[decode('@@WASM@@'),decode('@@BOOKS@@')],
+ changed(mode){
+  const label=mode===4?'唤醒':'休眠';
+  power.setAttribute('aria-label',label);
+  power.title=label+' · S';
+ },
+ failed:error=>message('无法打开书架，请用新版 Safari 或 Chrome 打开此文件。'+error.message),
+ unsaved:()=>message('此浏览器未开启本地存储，关闭后进度会丢失。')
+});
+const {act}=reader;
+power.onclick=()=>act(5);
+el('focus').onclick=()=>document.body.classList.toggle('focus');
+el('help').onclick=()=>el('tips').showModal();
+el('tips').onclick=e=>{if(e.target===el('tips'))el('tips').close()};
+window.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||el('tips').open)return;
+ const k=e.key.toLowerCase();
+ if((k==='enter'||k===' ')&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
+ const keys={arrowleft:1,arrowup:1,pageup:1,arrowright:2,arrowdown:2,pagedown:2,' ':2,enter:3,escape:4,backspace:4,s:5};
+ if(k in keys){e.preventDefault();if(!e.repeat)act(keys[k])}
+ if(e.repeat)return;
+ if(k==='f')el('focus').click();
+ if(k==='?')el('help').click();
+});
+reader.prepare();
+</script>
+</body>
+</html>

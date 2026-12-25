@@ -1,0 +1,25 @@
+/* The screen keeps the native 480 × 800 aspect ratio at every width. */
+.reader{
+ position:relative;isolation:isolate;box-sizing:content-box;
+ width:clamp(245px,min(23vw,36vh),322px);aspect-ratio:3/5;
+}
+.reader:before{
+ content:"";position:absolute;inset:-4px;z-index:-1;border-radius:18px;
+ background:linear-gradient(125deg,#555650,#242624 29%,#141614 75%,#494a45);
+ box-shadow:inset 0 1px 1px #ffffff63,0 0 0 1px #181a18,0 2px 0 1px #383a37,0 4px 0 1px #191a19,1px 7px 7px #26282244,6px 19px 25px #25271a40,14px 35px 54px #27291729;
+}
+.glass{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#eaeade;box-shadow:0 0 0 1px #101210}
+.glass:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 4px #22241b33}
+.glass img,.glass canvas{position:absolute;inset:0;display:block;width:100%;height:100%;-webkit-user-select:none;user-select:none}
+.glass img{pointer-events:none}
+.glass img[hidden]{display:none}
+.glass canvas{cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.reader .glass canvas.magnified,#zoom .glass canvas.magnified{touch-action:auto}
+.glass canvas[aria-busy=true]{cursor:progress}
+.glass canvas:focus-visible{outline:2px solid #9a4f2e;outline-offset:-3px;border-radius:inherit}
+.power{position:absolute;top:14%;left:calc(100% + 4px);width:44px;height:clamp(44px,10%,56px);padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.power:before{content:"";position:absolute;left:1px;top:5%;width:5px;height:90%;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#262723,#686963 70%,#393a36);box-shadow:0 1px 2px #1117,inset 0 1px #ffffff70}
+.power:hover:before{filter:brightness(1.22)}
+.power:active:before{width:3px}
+.power:focus-visible{outline:none}
+.power:focus-visible:before{outline:2px solid #b6532a;outline-offset:2px}

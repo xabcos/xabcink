@@ -1,0 +1,89 @@
+name: XABCInk
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      firmware:
+        description: Build and verify the ESP32-S3 installer
+        type: boolean
+        default: true
+      compare_fonts:
+        description: Keep the generated three-story packs for one day for pixel comparison
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xabcink-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check source and documentation
+        run: |
+          test "$(uname -m)" = arm64
+          python3 tools/check_source.py
+      - name: Build the reader and run native and WebKit tests
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          export RUSTUP_TOOLCHAIN=stable
+          if ! clang++ --print-targets | grep -q wasm32; then
+            brew list --versions llvm >/dev/null || brew install llvm
+          fi
+          tools/build.sh --host
+          shasum -a 256 out/{sample.xb,system.xb,interface.h,widths.h}
+          tools/parity.sh
+          tools/check-large.sh
+      - name: Check the website and both reading engines
+        if: hashFiles('tools/pages.mjs') != ''
+        run: |
+          python3 tests/pages.py --published
+          node tests/collection.mjs
+          node tests/collection.mjs out/reader.wasm
+      - name: Validate the two original-story packs before comparison
+        if: github.event_name == 'workflow_dispatch' && inputs.compare_fonts
+        run: |
+          PYTHONPATH=tools python3 - <<'PYTHON'
+          from pathlib import Path
+          from release import story_pack
+          for name in ('sample.xb', 'system.xb'):
+              story_pack(Path('out', name))
+          PYTHON
+      - name: Save just the generated story packs for manual pixel comparison
+        if: github.event_name == 'workflow_dispatch' && inputs.compare_fonts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: story-pack-comparison
+          path: |
+            out/sample.xb
+            out/system.xb
+          retention-days: 1
+          if-no-files-found: error
+      - name: Recheck with AddressSanitizer and UndefinedBehaviorSanitizer
+        env:
+          XABC_SANITIZE: 'ON'
+        run: |
+          tools/check.sh
+          tools/check-large.sh
+      - name: Build the release without USB access
+        if: github.event_name == 'workflow_dispatch' && inputs.firmware
+        shell: bash
+        run: |
+          sdk="$RUNNER_TEMP/esp-idf"
+          git clone --branch v5.4.3 --depth 1 --recursive --shallow-submodules https://github.com/espressif/esp-idf.git "$sdk"
+          "$sdk/install.sh" esp32s3
+          . "$sdk/export.sh"
+          python3 tools/fetch.py
+          tools/firmware.sh
+          python3 tools/package.py
+          python3 tests/packaging.py
